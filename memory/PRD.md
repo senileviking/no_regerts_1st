@@ -21,19 +21,21 @@ Build a humorous AI web app called "Future Regerts" (spelling intentional) that 
 ## What's Been Implemented (March 9, 2026)
 - ✅ FastAPI backend with OpenAI GPT-5.2 integration via Emergent LLM key
 - ✅ React frontend with Neo-Brutalist design
-- ✅ Dark mode default with light mode option
+- ✅ Dark mode default with light mode toggle
 - ✅ Regret prediction API endpoint
-- ✅ Random example decisions endpoint ("Random Bad Idea" button)
-- ✅ Animated regret meter with color-coded severity
+- ✅ Random example decisions ("Random Bad Idea" button)
+- ✅ **Enhanced animated regret meter** with score count-up animation and scale markers
 - ✅ Shake animation for high regret scores
 - ✅ Copy to clipboard functionality
 - ✅ Web Share API integration (with Twitter fallback)
 - ✅ Shareable results page with unique links (/r/:regretId)
-- ✅ "Challenge a Friend" button - copies challenge link
-- ✅ Public "Recent Regerts Feed" showing last 20 decisions
+- ✅ "Challenge a Friend" button (pink accent)
+- ✅ Public "Recent Regerts Feed" with "NO REGERTS???" header
+- ✅ **Visually appealing result card** with decorative corner accent
+- ✅ **"Think this prediction is wrong? Try a worse decision."** prompt text
 - ✅ Custom typography (Syne + Space Mono)
 - ✅ Mobile responsive design
-- ✅ All test cases passing (100% backend, 95% frontend)
+- ✅ All test cases passing (100%)
 
 ## Architecture
 - **Backend**: FastAPI (Python), MongoDB, emergentintegrations library
