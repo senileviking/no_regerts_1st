@@ -492,6 +492,81 @@ const RecentRegertsFeed = () => {
   );
 };
 
+// Regret Leaderboard Component - Hall of Shame
+const RegretLeaderboard = () => {
+  const [leaderboard, setLeaderboard] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchLeaderboard = async () => {
+      try {
+        const response = await axios.get(`${API}/leaderboard`);
+        setLeaderboard(response.data);
+      } catch (err) {
+        console.error("Failed to fetch leaderboard");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchLeaderboard();
+    const interval = setInterval(fetchLeaderboard, 60000); // Refresh every minute
+    return () => clearInterval(interval);
+  }, []);
+
+  const getMeterColor = (score) => {
+    if (score <= 20) return "bg-severity-safe";
+    if (score <= 40) return "bg-severity-mild";
+    if (score <= 60) return "bg-severity-questionable";
+    if (score <= 80) return "bg-severity-bad";
+    return "bg-severity-catastrophic";
+  };
+
+  const truncateDecision = (decision) => {
+    return decision.length > 30 ? decision.slice(0, 30) + "..." : decision;
+  };
+
+  const getMedal = (index) => {
+    if (index === 0) return "🏆";
+    if (index === 1) return "🥈";
+    if (index === 2) return "🥉";
+    return `#${index + 1}`;
+  };
+
+  if (loading || leaderboard.length === 0) return null;
+
+  return (
+    <div className="mt-8 card-brutal p-6 md:p-8" data-testid="leaderboard">
+      <div className="text-center mb-6">
+        <h3 className="font-syne text-3xl md:text-4xl font-extrabold uppercase tracking-tight mb-1">
+          Hall of Shame
+        </h3>
+        <p className="text-xs uppercase tracking-widest text-muted-foreground font-bold">
+          Top 10 Worst Decisions
+        </p>
+      </div>
+      <div className="space-y-2">
+        {leaderboard.map((regret, index) => (
+          <a 
+            key={regret.id || index}
+            href={`/r/${regret.id}`}
+            className={`flex items-center justify-between gap-3 border-2 border-current p-3 hover:bg-muted transition-all no-underline group ${index < 3 ? 'bg-muted/30' : ''}`}
+            data-testid={`leaderboard-item-${index}`}
+          >
+            <span className="text-xl w-10 text-center flex-shrink-0">{getMedal(index)}</span>
+            <p className="font-mono text-sm flex-1 truncate group-hover:text-primary transition-colors">
+              "{truncateDecision(regret.decision)}"
+            </p>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <div className={`w-4 h-4 ${getMeterColor(regret.regret_score)} border border-current`} />
+              <span className="font-black text-xl w-10 text-right">{regret.regret_score}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 // Shared Result Page Component
 const SharedResultPage = () => {
   const { regretId } = useParams();
@@ -777,6 +852,7 @@ const Home = () => {
         )}
 
         {/* Recent Regerts Feed - only show on home when no result */}
+        {!result && <RegretLeaderboard />}
         {!result && <RecentRegertsFeed />}
 
         <footer className="mt-10 text-center text-sm text-muted-foreground">

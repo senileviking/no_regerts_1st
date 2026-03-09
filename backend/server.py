@@ -178,6 +178,15 @@ async def get_recent_regrets():
     ).sort("timestamp", -1).limit(20).to_list(20)
     return predictions
 
+@api_router.get("/leaderboard", response_model=List[RegretResponse])
+async def get_leaderboard():
+    """Get top 10 highest regret scores - the Hall of Shame"""
+    predictions = await db.regret_predictions.find(
+        {}, 
+        {"_id": 0}
+    ).sort("regret_score", -1).limit(10).to_list(10)
+    return predictions
+
 @api_router.get("/regret/{regret_id}", response_model=RegretResponse)
 async def get_regret_by_id(regret_id: str):
     """Get a specific regret prediction by ID for shareable links"""
