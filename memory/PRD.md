@@ -26,13 +26,16 @@ Build a humorous AI web app called "Future Regerts" (spelling intentional) that 
 - ✅ Random example decisions ("Random Bad Idea" button)
 - ✅ **Enhanced animated regret meter** with score count-up animation and scale markers
 - ✅ Shake animation for high regret scores
-- ✅ Copy to clipboard functionality
+- ✅ **Sound effects** for dramatic reveals (different tones based on score severity)
+- ✅ Sound toggle button (mute/unmute)
+- ✅ Copy to clipboard functionality (with improved fallback)
 - ✅ Web Share API integration (with Twitter fallback)
 - ✅ Shareable results page with unique links (/r/:regretId)
 - ✅ "Challenge a Friend" button (pink accent)
 - ✅ Public "Recent Regerts Feed" with "NO REGERTS???" header
 - ✅ **Visually appealing result card** with decorative corner accent
 - ✅ **"Think this prediction is wrong? Try a worse decision."** prompt text
+- ✅ **Open Graph meta tags** for rich social media previews
 - ✅ Custom typography (Syne + Space Mono)
 - ✅ Mobile responsive design
 - ✅ All test cases passing (100%)
