@@ -1,0 +1,108 @@
+{
+  "identity": {
+    "name": "Future Regerts",
+    "tone": "Humorous, Sarcastic, Neo-Brutalist, Retro-Future",
+    "core_concept": "A time-traveling receipt from your future self judging your bad decisions.",
+    "emotional_archetype": "Vibrant Play x Swiss Brutalist"
+  },
+  "typography": {
+    "primary_font": "Syne",
+    "secondary_font": "Space Mono",
+    "scale": {
+      "h1": "text-5xl md:text-7xl font-extrabold tracking-tighter uppercase",
+      "h2": "text-3xl md:text-5xl font-bold tracking-tight",
+      "body": "text-base md:text-lg font-medium",
+      "label": "text-sm font-bold uppercase tracking-widest"
+    },
+    "imports": [
+      "https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+    ]
+  },
+  "colors": {
+    "light": {
+      "background": "#FFFDF5",
+      "foreground": "#000000",
+      "card": "#FFFFFF",
+      "primary": "#FFD700",
+      "secondary": "#FF4D4D",
+      "accent": "#9D00FF",
+      "border": "#000000"
+    },
+    "dark": {
+      "background": "#050505",
+      "foreground": "#FFFFFF",
+      "card": "#121212",
+      "primary": "#CCFF00",
+      "secondary": "#FF0055",
+      "accent": "#BF5AF2",
+      "border": "#FFFFFF"
+    },
+    "severity": {
+      "safe": "#00CC66",
+      "mild": "#FFCC00",
+      "questionable": "#FF9900",
+      "bad": "#FF3300",
+      "catastrophic": "#660000"
+    }
+  },
+  "layout": {
+    "structure": "Single Page App with a central 'Doom Card'.",
+    "spacing": "Generous padding (p-8 to p-12) for containers. Tight gaps (gap-2) for brutalist lists.",
+    "container": "max-w-2xl mx-auto min-h-screen flex flex-col justify-center",
+    "grid_strategy": "Mobile: Stacked. Desktop: Asymmetrical bento grid for the result card (Score on left, Text on right)."
+  },
+  "components": {
+    "Input": {
+      "style": "bg-transparent border-4 border-current text-2xl p-6 font-bold focus:ring-0 focus:outline-none focus:bg-accent/10 placeholder:text-current/30 transition-all",
+      "interaction": "On focus: expand slightly or glow."
+    },
+    "Button": {
+      "style": "bg-primary text-black border-4 border-black font-black uppercase tracking-widest py-4 px-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[4px] hover:translate-y-[4px] active:shadow-none active:translate-x-[8px] active:translate-y-[8px] transition-all",
+      "variant_secondary": "bg-white text-black border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+    },
+    "Card": {
+      "style": "bg-card border-4 border-border shadow-[12px_12px_0px_0px_rgba(0,0,0,1)] p-8 relative overflow-hidden",
+      "dark_mode_shadow": "shadow-[12px_12px_0px_0px_rgba(255,255,255,1)]"
+    },
+    "RegretMeter": {
+      "style": "h-12 w-full border-4 border-black relative bg-gray-200 overflow-hidden",
+      "fill": "h-full bg-secondary transition-all duration-1000 ease-out",
+      "glitch_effect": "animate-pulse"
+    },
+    "SeverityBadge": {
+      "style": "inline-block px-4 py-2 border-2 border-black font-bold uppercase transform -rotate-2"
+    }
+  },
+  "visual_enhancers": {
+    "texture": "Add a subtle noise overlay (opacity 0.05) to the background.",
+    "decorations": [
+      "Floating 'X' shapes",
+      "Pixelated corners",
+      "Marquee scrolling 'RECENT REGRETS: BOUGHT BITCOIN AT PEAK...'"
+    ]
+  },
+  "motion": {
+    "entrance": "Staggered slide-up with spring physics.",
+    "hover": "Aggressive translation (4px-8px).",
+    "shake": "Use 'animate-shake' for high regret scores."
+  },
+  "image_urls": {
+    "mascot_neutral": "https://images.unsplash.com/photo-1589254065909-b7086229d08c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwyfHxyZXRybyUyMHJvYm90JTIwY29uZnVzZWQlMjBlcnJvcnxlbnwwfHx8fDE3NzMwODc1OTN8MA&ixlib=rb-4.1.0&q=85",
+    "mascot_fail": "https://images.unsplash.com/photo-1590562177087-ca6af9bb82ea?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwzfHxyZXRybyUyMHJvYm90JTIwY29uZnVzZWQlMjBlcnJvcnxlbnwwfHx8fDE3NzMwODc1OTN8MA&ixlib=rb-4.1.0&q=85"
+  },
+  "universal_guidelines": [
+    "Do NOT use gradients for backgrounds. Use flat, high-contrast colors.",
+    "Borders are your best friend. Use 'border-2' or 'border-4' for almost everything.",
+    "Don't center everything. Use offsets and asymmetry.",
+    "Ensure text contrast is AA+ (Black on Yellow, White on Black).",
+    "Make it fun! Use emojis in unexpected places.",
+    "Interactive elements MUST have data-testid attributes."
+  ],
+  "instructions_to_main_agent": [
+    "1. Setup Tailwind config with the specified colors and fonts.",
+    "2. Create the 'Neo-Brutalist' components first (Button, Input, Card).",
+    "3. Build the 'Regret Meter' with a filling animation.",
+    "4. Implement the 'Shake' animation for bad decisions.",
+    "5. Ensure the 'Share' functionality captures the 'Doom Card' visually."
+  ]
+}
