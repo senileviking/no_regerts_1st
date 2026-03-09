@@ -1,12 +1,125 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route, useParams } from "react-router-dom";
 import axios from "axios";
-import { Sun, Moon, Copy, Share2, Shuffle, Send, CheckCircle, AlertTriangle, Users, ExternalLink, Zap } from "lucide-react";
+import { Sun, Moon, Copy, Share2, Shuffle, Send, CheckCircle, AlertTriangle, Users, ExternalLink, Zap, Volume2, VolumeX } from "lucide-react";
 import { Toaster, toast } from "sonner";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
+
+// Sound effects using Web Audio API
+const useSoundEffects = () => {
+  const [audioContext, setAudioContext] = useState(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+
+  useEffect(() => {
+    // Initialize audio context on first user interaction
+    const initAudio = () => {
+      if (!audioContext) {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        setAudioContext(ctx);
+      }
+      document.removeEventListener('click', initAudio);
+    };
+    document.addEventListener('click', initAudio);
+    return () => document.removeEventListener('click', initAudio);
+  }, [audioContext]);
+
+  const playTone = useCallback((frequency, duration, type = 'sine') => {
+    if (!audioContext || !soundEnabled) return;
+    
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    
+    oscillator.frequency.value = frequency;
+    oscillator.type = type;
+    
+    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+    
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + duration);
+  }, [audioContext, soundEnabled]);
+
+  const playRevealSound = useCallback((score) => {
+    if (!audioContext || !soundEnabled) return;
+    
+    // Play dramatic reveal based on score
+    if (score > 80) {
+      // Catastrophic - descending doom tones
+      playTone(400, 0.15, 'sawtooth');
+      setTimeout(() => playTone(300, 0.15, 'sawtooth'), 100);
+      setTimeout(() => playTone(200, 0.3, 'sawtooth'), 200);
+    } else if (score > 60) {
+      // Bad - warning tones
+      playTone(350, 0.1, 'square');
+      setTimeout(() => playTone(300, 0.2, 'square'), 150);
+    } else if (score > 40) {
+      // Questionable - uncertain wobble
+      playTone(300, 0.15, 'triangle');
+      setTimeout(() => playTone(320, 0.15, 'triangle'), 100);
+    } else if (score > 20) {
+      // Mild - slight concern
+      playTone(400, 0.1, 'sine');
+      setTimeout(() => playTone(380, 0.15, 'sine'), 80);
+    } else {
+      // Safe - pleasant ding
+      playTone(523, 0.1, 'sine');
+      setTimeout(() => playTone(659, 0.15, 'sine'), 100);
+    }
+  }, [audioContext, soundEnabled, playTone]);
+
+  const playClickSound = useCallback(() => {
+    if (!audioContext || !soundEnabled) return;
+    playTone(800, 0.05, 'square');
+  }, [audioContext, soundEnabled, playTone]);
+
+  const playCopySound = useCallback(() => {
+    if (!audioContext || !soundEnabled) return;
+    playTone(600, 0.08, 'sine');
+    setTimeout(() => playTone(800, 0.08, 'sine'), 50);
+  }, [audioContext, soundEnabled, playTone]);
+
+  return { soundEnabled, setSoundEnabled, playRevealSound, playClickSound, playCopySound };
+};
+
+// Improved clipboard copy function with multiple fallbacks
+const copyToClipboard = async (text) => {
+  // Try modern clipboard API first
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (err) {
+      console.log('Clipboard API failed, trying fallback');
+    }
+  }
+  
+  // Fallback: Create temporary textarea
+  try {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.position = 'fixed';
+    textArea.style.left = '-999999px';
+    textArea.style.top = '-999999px';
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    
+    const successful = document.execCommand('copy');
+    document.body.removeChild(textArea);
+    
+    if (successful) return true;
+  } catch (err) {
+    console.log('execCommand fallback failed');
+  }
+  
+  return false;
+};
 
 // Animated Severity badge component
 const SeverityBadge = ({ severity, score }) => {
@@ -101,7 +214,7 @@ const RegretMeter = ({ score, animate }) => {
 };
 
 // Result card component - Enhanced for sharing
-const ResultCard = ({ result, onNewDecision, isSharedView = false }) => {
+const ResultCard = ({ result, onNewDecision, isSharedView = false, playCopySound }) => {
   const [copied, setCopied] = useState(false);
   const [challengeCopied, setChallengeCopied] = useState(false);
   const shouldShake = result.regret_score > 70;
@@ -119,25 +232,14 @@ Future Me says:
 
 Check your future regrets at: ${shareUrl}`;
 
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-        setCopied(true);
-        toast.success("Copied to clipboard!", { duration: 3000 });
-        setTimeout(() => setCopied(false), 2000);
-      } else {
-        const textArea = document.createElement("textarea");
-        textArea.value = text;
-        document.body.appendChild(textArea);
-        textArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textArea);
-        setCopied(true);
-        toast.success("Copied to clipboard!", { duration: 3000 });
-        setTimeout(() => setCopied(false), 2000);
-      }
-    } catch (err) {
-      toast.error("Failed to copy - try selecting and copying manually");
+    const success = await copyToClipboard(text);
+    if (success) {
+      if (playCopySound) playCopySound();
+      setCopied(true);
+      toast.success("Copied to clipboard!", { duration: 3000 });
+      setTimeout(() => setCopied(false), 2000);
+    } else {
+      toast.error("Couldn't copy automatically. Try selecting the text manually.");
     }
   };
 
@@ -173,15 +275,24 @@ Check your future regrets at: ${shareUrl}`;
   const handleChallengeAFriend = async () => {
     const challengeText = `I just found out my decision scores ${result.regret_score}/100 on the regret meter! Think you can do worse? Test YOUR decision: ${window.location.origin}`;
     
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(challengeText);
-        setChallengeCopied(true);
-        toast.success("Challenge link copied! Send it to a friend!", { duration: 3000 });
-        setTimeout(() => setChallengeCopied(false), 2000);
-      }
-    } catch (err) {
-      toast.error("Failed to copy challenge");
+    const success = await copyToClipboard(challengeText);
+    if (success) {
+      if (playCopySound) playCopySound();
+      setChallengeCopied(true);
+      toast.success("Challenge link copied! Send it to a friend!", { duration: 3000 });
+      setTimeout(() => setChallengeCopied(false), 2000);
+    } else {
+      toast.error("Couldn't copy automatically. Try selecting and copying the link.");
+    }
+  };
+
+  const handleCopyLink = async () => {
+    const success = await copyToClipboard(shareUrl);
+    if (success) {
+      if (playCopySound) playCopySound();
+      toast.success("Link copied!");
+    } else {
+      toast.error("Couldn't copy link");
     }
   };
 
@@ -239,10 +350,7 @@ Check your future regrets at: ${shareUrl}`;
       <div className="bg-muted/30 border-2 border-dashed border-current/50 p-3 mb-8 flex items-center justify-between gap-2 text-muted-foreground">
         <span className="text-xs font-mono truncate flex-1">{shareUrl}</span>
         <button
-          onClick={() => {
-            navigator.clipboard.writeText(shareUrl);
-            toast.success("Link copied!");
-          }}
+          onClick={handleCopyLink}
           className="text-xs font-bold uppercase hover:text-foreground flex items-center gap-1 transition-colors"
           data-testid="copy-link-btn"
         >
@@ -391,6 +499,7 @@ const SharedResultPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [darkMode, setDarkMode] = useState(true);
+  const { soundEnabled, setSoundEnabled, playCopySound } = useSoundEffects();
 
   useEffect(() => {
     if (darkMode) {
@@ -418,14 +527,25 @@ const SharedResultPage = () => {
     <div className="min-h-screen bg-background text-foreground relative">
       <div className="noise-overlay" />
       
-      <button 
-        onClick={() => setDarkMode(!darkMode)}
-        data-testid="theme-toggle"
-        className="theme-toggle fixed top-4 right-4 z-50"
-        aria-label="Toggle theme"
-      >
-        {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-      </button>
+      {/* Control buttons */}
+      <div className="fixed top-4 right-4 z-50 flex gap-2">
+        <button 
+          onClick={() => setSoundEnabled(!soundEnabled)}
+          data-testid="sound-toggle"
+          className="theme-toggle"
+          aria-label="Toggle sound"
+        >
+          {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+        </button>
+        <button 
+          onClick={() => setDarkMode(!darkMode)}
+          data-testid="theme-toggle"
+          className="theme-toggle"
+          aria-label="Toggle theme"
+        >
+          {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+        </button>
+      </div>
 
       <Toaster 
         position="top-center" 
@@ -468,7 +588,7 @@ const SharedResultPage = () => {
             </a>
           </div>
         ) : result ? (
-          <ResultCard result={result} isSharedView={true} />
+          <ResultCard result={result} isSharedView={true} playCopySound={playCopySound} />
         ) : null}
 
         <footer className="mt-10 text-center text-sm text-muted-foreground">
@@ -485,6 +605,7 @@ const Home = () => {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [darkMode, setDarkMode] = useState(true);
+  const { soundEnabled, setSoundEnabled, playRevealSound, playClickSound, playCopySound } = useSoundEffects();
 
   useEffect(() => {
     if (darkMode) {
@@ -494,7 +615,18 @@ const Home = () => {
     }
   }, [darkMode]);
 
+  // Play sound when result arrives
+  useEffect(() => {
+    if (result) {
+      // Delay sound slightly for dramatic effect
+      setTimeout(() => {
+        playRevealSound(result.regret_score);
+      }, 500);
+    }
+  }, [result, playRevealSound]);
+
   const fetchExample = async () => {
+    playClickSound();
     try {
       const response = await axios.get(`${API}/example-decision`);
       setDecision(response.data.decision);
@@ -511,6 +643,7 @@ const Home = () => {
       return;
     }
 
+    playClickSound();
     setLoading(true);
     setResult(null);
 
@@ -528,6 +661,7 @@ const Home = () => {
   };
 
   const handleNewDecision = () => {
+    playClickSound();
     setResult(null);
     setDecision("");
   };
@@ -536,14 +670,25 @@ const Home = () => {
     <div className="min-h-screen bg-background text-foreground relative">
       <div className="noise-overlay" />
 
-      <button 
-        onClick={() => setDarkMode(!darkMode)}
-        data-testid="theme-toggle"
-        className="theme-toggle fixed top-4 right-4 z-50"
-        aria-label="Toggle theme"
-      >
-        {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-      </button>
+      {/* Control buttons */}
+      <div className="fixed top-4 right-4 z-50 flex gap-2">
+        <button 
+          onClick={() => setSoundEnabled(!soundEnabled)}
+          data-testid="sound-toggle"
+          className="theme-toggle"
+          aria-label="Toggle sound"
+        >
+          {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+        </button>
+        <button 
+          onClick={() => setDarkMode(!darkMode)}
+          data-testid="theme-toggle"
+          className="theme-toggle"
+          aria-label="Toggle theme"
+        >
+          {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+        </button>
+      </div>
 
       <Toaster 
         position="top-center" 
@@ -571,7 +716,7 @@ const Home = () => {
         </header>
 
         {result ? (
-          <ResultCard result={result} onNewDecision={handleNewDecision} />
+          <ResultCard result={result} onNewDecision={handleNewDecision} playCopySound={playCopySound} />
         ) : (
           <div className="card-brutal p-6 md:p-10">
             <form onSubmit={handleSubmit}>
