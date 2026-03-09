@@ -23,11 +23,14 @@ Build a humorous AI web app called "Future Regerts" (spelling intentional) that 
 - ✅ React frontend with Neo-Brutalist design
 - ✅ Dark mode default with light mode option
 - ✅ Regret prediction API endpoint
-- ✅ Random example decisions endpoint
+- ✅ Random example decisions endpoint ("Random Bad Idea" button)
 - ✅ Animated regret meter with color-coded severity
 - ✅ Shake animation for high regret scores
 - ✅ Copy to clipboard functionality
-- ✅ Twitter/X share integration
+- ✅ Web Share API integration (with Twitter fallback)
+- ✅ Shareable results page with unique links (/r/:regretId)
+- ✅ "Challenge a Friend" button - copies challenge link
+- ✅ Public "Recent Regerts Feed" showing last 20 decisions
 - ✅ Custom typography (Syne + Space Mono)
 - ✅ Mobile responsive design
 - ✅ All test cases passing (100% backend, 95% frontend)
