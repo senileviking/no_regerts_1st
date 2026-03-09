@@ -16,7 +16,7 @@
     --primary-foreground: 0 0% 0%;
     --secondary: 0 100% 65%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 0 0% 96%;
+    --muted: 0 0% 93%;
     --muted-foreground: 0 0% 40%;
     --accent: 276 100% 50%;
     --accent-foreground: 0 0% 100%;
@@ -29,18 +29,18 @@
   }
 
   .dark {
-    --background: 0 0% 2%;
+    --background: 0 0% 4%;
     --foreground: 0 0% 100%;
-    --card: 0 0% 7%;
+    --card: 0 0% 8%;
     --card-foreground: 0 0% 100%;
-    --popover: 0 0% 7%;
+    --popover: 0 0% 8%;
     --popover-foreground: 0 0% 100%;
     --primary: 75 100% 50%;
     --primary-foreground: 0 0% 0%;
     --secondary: 338 100% 50%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 65%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 60%;
     --accent: 282 100% 66%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 63% 31%;
@@ -76,18 +76,18 @@
   height: 100%;
   pointer-events: none;
   z-index: 9999;
-  opacity: 0.03;
+  opacity: 0.025;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 12px;
+  width: 10px;
 }
 
 ::-webkit-scrollbar-track {
   background: hsl(var(--background));
-  border-left: 4px solid hsl(var(--border));
+  border-left: 2px solid hsl(var(--border));
 }
 
 ::-webkit-scrollbar-thumb {
@@ -99,13 +99,14 @@
 .btn-brutal {
   background-color: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  padding: 1rem 2rem;
+  padding: 1.25rem 2rem;
   border: 4px solid hsl(var(--foreground));
   transition: all 150ms ease;
   box-shadow: 8px 8px 0px 0px hsl(var(--foreground));
+  font-family: 'Syne', sans-serif;
 }
 
 .btn-brutal:hover {
@@ -125,23 +126,13 @@
 
 /* Shake animation for high regret scores */
 .shake-it {
-  animation: shake 0.5s ease-in-out;
+  animation: shake 0.6s ease-in-out;
 }
 
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
-  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
-  20%, 40%, 60%, 80% { transform: translateX(4px); }
-}
-
-/* Regret meter fill animation */
-.meter-fill {
-  animation: fill-meter 1.5s ease-out forwards;
-}
-
-@keyframes fill-meter {
-  0% { width: 0%; }
-  100% { width: var(--fill-width); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
 }
 
 /* Card styles */
@@ -153,12 +144,102 @@
   box-shadow: 12px 12px 0px 0px hsl(var(--foreground));
 }
 
+/* Enhanced result card for sharing */
+.result-card-enhanced {
+  background-color: hsl(var(--card));
+  border: 4px solid hsl(var(--foreground));
+  position: relative;
+  overflow: hidden;
+  box-shadow: 16px 16px 0px 0px hsl(var(--foreground));
+  padding: 2rem;
+}
+
+@media (min-width: 768px) {
+  .result-card-enhanced {
+    padding: 3rem;
+  }
+}
+
+/* Message box styling */
+.message-box {
+  background: linear-gradient(135deg, hsl(var(--muted)) 0%, hsl(var(--muted) / 0.5) 100%);
+  border: 4px solid hsl(var(--foreground));
+  padding: 1.5rem;
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  .message-box {
+    padding: 2rem;
+  }
+}
+
+.message-box::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 20px;
+  width: 0;
+  height: 0;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-bottom: 12px solid hsl(var(--foreground));
+}
+
 /* Severity colors */
 .severity-safe { background-color: #00CC66; color: black; }
 .severity-mild { background-color: #FFCC00; color: black; }
 .severity-questionable { background-color: #FF9900; color: black; }
 .severity-bad { background-color: #FF3300; color: white; }
 .severity-catastrophic { background-color: #660000; color: white; }
+
+/* Meter colors with gradients */
+.meter-safe { 
+  background: linear-gradient(90deg, #00CC66, #00FF80); 
+}
+.meter-mild { 
+  background: linear-gradient(90deg, #FFCC00, #FFE066); 
+}
+.meter-questionable { 
+  background: linear-gradient(90deg, #FF9900, #FFBB33); 
+}
+.meter-bad { 
+  background: linear-gradient(90deg, #FF3300, #FF6633); 
+}
+.meter-catastrophic { 
+  background: linear-gradient(90deg, #990000, #CC0000); 
+}
+
+/* Meter glow effects */
+.meter-glow-catastrophic {
+  box-shadow: 0 0 20px rgba(153, 0, 0, 0.5), inset 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+.meter-glow-bad {
+  box-shadow: 0 0 15px rgba(255, 51, 0, 0.3);
+}
+
+/* Meter stripes animation */
+.meter-stripes {
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 10px,
+    rgba(0, 0, 0, 0.1) 10px,
+    rgba(0, 0, 0, 0.1) 20px
+  );
+  animation: stripes-move 1s linear infinite;
+}
+
+@keyframes stripes-move {
+  0% { background-position: 0 0; }
+  100% { background-position: 40px 0; }
+}
+
+/* Shadow utilities */
+.shadow-brutal-sm {
+  box-shadow: 4px 4px 0px 0px hsl(var(--foreground));
+}
 
 /* Selection color */
 ::selection {
@@ -168,11 +249,11 @@
 
 /* Slide up animation */
 .animate-slide-up {
-  animation: slide-up 0.4s ease-out;
+  animation: slide-up 0.5s ease-out;
 }
 
 @keyframes slide-up {
-  0% { opacity: 0; transform: translateY(20px); }
+  0% { opacity: 0; transform: translateY(30px); }
   100% { opacity: 1; transform: translateY(0); }
 }
 

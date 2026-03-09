@@ -26,14 +26,16 @@
 
 /* Share buttons */
 .share-btn {
-  padding: 0.75rem;
+  padding: 0.875rem 1rem;
   border: 4px solid hsl(var(--foreground));
   background-color: hsl(var(--card));
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
   transition: all 150ms ease;
   box-shadow: 4px 4px 0px 0px hsl(var(--foreground));
+  font-family: 'Syne', sans-serif;
 }
 
 .share-btn:hover {
@@ -46,13 +48,28 @@
   cursor: not-allowed;
 }
 
+/* Challenge button special styling */
+.challenge-btn {
+  background-color: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+}
+
 /* Loading spinner */
 .loader {
   border: 4px solid hsl(var(--muted));
   border-top: 4px solid hsl(var(--foreground));
   border-radius: 0;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
+  animation: spin 0.8s linear infinite;
+}
+
+.loader-large {
+  border: 6px solid hsl(var(--muted));
+  border-top: 6px solid hsl(var(--foreground));
+  border-radius: 0;
+  width: 40px;
+  height: 40px;
   animation: spin 0.8s linear infinite;
 }
 
@@ -77,31 +94,50 @@
 }
 
 .glitch::before {
-  animation: glitch-1 0.3s infinite;
+  animation: glitch-1 0.4s infinite;
   color: hsl(var(--secondary));
   z-index: -1;
 }
 
 .glitch::after {
-  animation: glitch-2 0.3s infinite;
+  animation: glitch-2 0.4s infinite;
   color: hsl(var(--accent));
   z-index: -2;
 }
 
 @keyframes glitch-1 {
-  0% { clip-path: inset(20% 0 60% 0); transform: translateX(-2px); }
-  20% { clip-path: inset(60% 0 10% 0); transform: translateX(2px); }
-  40% { clip-path: inset(40% 0 40% 0); transform: translateX(-2px); }
-  60% { clip-path: inset(80% 0 0% 0); transform: translateX(2px); }
-  80% { clip-path: inset(10% 0 80% 0); transform: translateX(-2px); }
-  100% { clip-path: inset(20% 0 60% 0); transform: translateX(2px); }
+  0% { clip-path: inset(20% 0 60% 0); transform: translateX(-3px); }
+  20% { clip-path: inset(60% 0 10% 0); transform: translateX(3px); }
+  40% { clip-path: inset(40% 0 40% 0); transform: translateX(-3px); }
+  60% { clip-path: inset(80% 0 0% 0); transform: translateX(3px); }
+  80% { clip-path: inset(10% 0 80% 0); transform: translateX(-3px); }
+  100% { clip-path: inset(20% 0 60% 0); transform: translateX(3px); }
 }
 
 @keyframes glitch-2 {
-  0% { clip-path: inset(60% 0 20% 0); transform: translateX(2px); }
-  20% { clip-path: inset(10% 0 60% 0); transform: translateX(-2px); }
-  40% { clip-path: inset(40% 0 40% 0); transform: translateX(2px); }
-  60% { clip-path: inset(0% 0 80% 0); transform: translateX(-2px); }
-  80% { clip-path: inset(80% 0 10% 0); transform: translateX(2px); }
-  100% { clip-path: inset(60% 0 20% 0); transform: translateX(-2px); }
+  0% { clip-path: inset(60% 0 20% 0); transform: translateX(3px); }
+  20% { clip-path: inset(10% 0 60% 0); transform: translateX(-3px); }
+  40% { clip-path: inset(40% 0 40% 0); transform: translateX(3px); }
+  60% { clip-path: inset(0% 0 80% 0); transform: translateX(-3px); }
+  80% { clip-path: inset(80% 0 10% 0); transform: translateX(3px); }
+  100% { clip-path: inset(60% 0 20% 0); transform: translateX(-3px); }
+}
+
+/* Pulse animation for catastrophic badges */
+@keyframes pulse {
+  0%, 100% { transform: scale(1) rotate(-1deg); }
+  50% { transform: scale(1.02) rotate(-1deg); }
+}
+
+.animate-pulse {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+/* Text colors for severity */
+.text-severity-catastrophic {
+  color: #CC0000;
+}
+
+.dark .text-severity-catastrophic {
+  color: #FF4444;
 }

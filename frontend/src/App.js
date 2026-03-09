@@ -1,63 +1,106 @@
 import { useState, useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route, useParams, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useParams } from "react-router-dom";
 import axios from "axios";
-import { Sun, Moon, Copy, Share2, Shuffle, Send, CheckCircle, AlertTriangle, Users, Clock, ExternalLink } from "lucide-react";
+import { Sun, Moon, Copy, Share2, Shuffle, Send, CheckCircle, AlertTriangle, Users, ExternalLink, Zap } from "lucide-react";
 import { Toaster, toast } from "sonner";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-// Severity badge component
+// Animated Severity badge component
 const SeverityBadge = ({ severity, score }) => {
   const getSeverityClass = () => {
     if (score <= 20) return "severity-safe";
     if (score <= 40) return "severity-mild";
     if (score <= 60) return "severity-questionable";
     if (score <= 80) return "severity-bad";
-    return "severity-catastrophic";
+    return "severity-catastrophic animate-pulse";
   };
 
   return (
     <span 
       data-testid="severity-badge"
-      className={`inline-block px-4 py-2 border-2 border-black dark:border-white font-bold uppercase text-sm transform -rotate-2 ${getSeverityClass()}`}
+      className={`inline-block px-6 py-3 border-4 border-black dark:border-white font-black uppercase text-base md:text-lg transform -rotate-1 shadow-brutal-sm ${getSeverityClass()}`}
     >
       {severity}
     </span>
   );
 };
 
-// Regret meter component
+// Enhanced Animated Regret Meter component
 const RegretMeter = ({ score, animate }) => {
+  const [displayScore, setDisplayScore] = useState(0);
+  
+  useEffect(() => {
+    if (animate) {
+      const duration = 1500;
+      const steps = 60;
+      const increment = score / steps;
+      let current = 0;
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= score) {
+          setDisplayScore(score);
+          clearInterval(timer);
+        } else {
+          setDisplayScore(Math.round(current));
+        }
+      }, duration / steps);
+      return () => clearInterval(timer);
+    } else {
+      setDisplayScore(score);
+    }
+  }, [score, animate]);
+
   const getMeterColor = () => {
-    if (score <= 20) return "bg-severity-safe";
-    if (score <= 40) return "bg-severity-mild";
-    if (score <= 60) return "bg-severity-questionable";
-    if (score <= 80) return "bg-severity-bad";
-    return "bg-severity-catastrophic";
+    if (displayScore <= 20) return "meter-safe";
+    if (displayScore <= 40) return "meter-mild";
+    if (displayScore <= 60) return "meter-questionable";
+    if (displayScore <= 80) return "meter-bad";
+    return "meter-catastrophic";
+  };
+
+  const getGlowClass = () => {
+    if (displayScore > 80) return "meter-glow-catastrophic";
+    if (displayScore > 60) return "meter-glow-bad";
+    return "";
   };
 
   return (
-    <div className="w-full" data-testid="regret-meter">
-      <div className="flex justify-between items-center mb-2">
-        <span className="font-bold uppercase text-sm tracking-widest">Regret Level</span>
-        <span className="font-bold text-2xl font-syne">{score}/100</span>
+    <div className="w-full py-4" data-testid="regret-meter">
+      <div className="flex justify-between items-end mb-3">
+        <span className="font-bold uppercase text-xs tracking-widest text-muted-foreground">Regret Level</span>
+        <div className="text-right">
+          <span className={`font-black text-5xl md:text-6xl font-syne leading-none ${displayScore > 70 ? 'text-severity-catastrophic' : ''}`}>
+            {displayScore}
+          </span>
+          <span className="text-2xl text-muted-foreground">/100</span>
+        </div>
       </div>
-      <div className="h-8 w-full border-4 border-current bg-muted relative overflow-hidden">
+      <div className={`h-6 md:h-8 w-full border-4 border-current relative overflow-hidden ${getGlowClass()}`}>
         <div 
-          className={`h-full ${getMeterColor()} transition-all duration-1000 ease-out ${animate ? 'meter-fill' : ''}`}
-          style={{ 
-            '--fill-width': `${score}%`,
-            width: animate ? undefined : `${score}%` 
-          }}
-        />
+          className={`h-full ${getMeterColor()} transition-all duration-100 ease-out relative`}
+          style={{ width: `${displayScore}%` }}
+        >
+          {displayScore > 50 && (
+            <div className="absolute inset-0 meter-stripes opacity-30" />
+          )}
+        </div>
+      </div>
+      {/* Meter scale markers */}
+      <div className="flex justify-between mt-1 text-xs text-muted-foreground font-mono">
+        <span>0</span>
+        <span>25</span>
+        <span>50</span>
+        <span>75</span>
+        <span>100</span>
       </div>
     </div>
   );
 };
 
-// Result card component
+// Result card component - Enhanced for sharing
 const ResultCard = ({ result, onNewDecision, isSharedView = false }) => {
   const [copied, setCopied] = useState(false);
   const [challengeCopied, setChallengeCopied] = useState(false);
@@ -98,7 +141,6 @@ Check your future regrets at: ${shareUrl}`;
     }
   };
 
-  // Web Share API
   const handleWebShare = async () => {
     const shareData = {
       title: 'Future Regerts Report',
@@ -112,12 +154,10 @@ Check your future regrets at: ${shareUrl}`;
         toast.success("Shared successfully!");
       } catch (err) {
         if (err.name !== 'AbortError') {
-          // Fallback to Twitter if share was cancelled
           handleShareTwitter();
         }
       }
     } else {
-      // Fallback for browsers without Web Share API
       handleShareTwitter();
     }
   };
@@ -148,100 +188,112 @@ Check your future regrets at: ${shareUrl}`;
   return (
     <div 
       data-testid="result-card"
-      className={`card-brutal p-6 md:p-8 animate-slide-up ${shouldShake ? 'shake-it' : ''}`}
+      className={`result-card-enhanced animate-slide-up ${shouldShake ? 'shake-it' : ''}`}
     >
+      {/* Decorative corner */}
+      <div className="absolute top-0 right-0 w-16 h-16 bg-primary" style={{ clipPath: 'polygon(100% 0, 0 0, 100% 100%)' }} />
+      
       {/* Header */}
-      <div className="border-b-4 border-current pb-4 mb-6">
-        <h2 className="font-syne text-2xl md:text-3xl font-extrabold uppercase tracking-tight">
+      <div className="border-b-4 border-current pb-6 mb-8">
+        <div className="flex items-center gap-3 mb-2">
+          <Zap className="w-6 h-6 text-primary" />
+          <span className="text-xs uppercase tracking-widest text-muted-foreground font-bold">Transmission Received</span>
+        </div>
+        <h2 className="font-syne text-3xl md:text-4xl font-extrabold uppercase tracking-tight">
           Future Regerts Report
         </h2>
-        <p className="text-muted-foreground text-sm mt-1 font-mono">
-          Transmission received from tomorrow
-        </p>
       </div>
 
       {/* Decision reviewed */}
-      <div className="mb-6">
-        <p className="text-sm uppercase tracking-widest text-muted-foreground mb-2">Decision Reviewed</p>
-        <p className="text-lg md:text-xl font-bold border-l-4 border-primary pl-4" data-testid="result-decision">
-          "{result.decision}"
-        </p>
+      <div className="mb-8">
+        <p className="text-xs uppercase tracking-widest text-muted-foreground mb-3 font-bold">Decision Reviewed</p>
+        <div className="bg-muted/50 border-l-4 border-primary p-4 md:p-6">
+          <p className="text-xl md:text-2xl font-bold font-syne" data-testid="result-decision">
+            "{result.decision}"
+          </p>
+        </div>
       </div>
 
-      {/* Regret Score */}
-      <div className="mb-6">
+      {/* Regret Score - Large and prominent */}
+      <div className="mb-8">
         <RegretMeter score={result.regret_score} animate={!isSharedView} />
       </div>
 
-      {/* Severity */}
-      <div className="mb-6 flex justify-center">
+      {/* Severity Badge - Centered */}
+      <div className="mb-8 flex justify-center">
         <SeverityBadge severity={result.severity} score={result.regret_score} />
       </div>
 
-      {/* Future Message */}
-      <div className="bg-muted border-4 border-current p-4 md:p-6 mb-6">
-        <p className="text-sm uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4" />
-          Message from Future You
-        </p>
-        <p className="text-base md:text-lg font-mono leading-relaxed" data-testid="future-message">
+      {/* Future Message - Highlighted */}
+      <div className="message-box mb-8">
+        <div className="flex items-center gap-2 mb-3">
+          <AlertTriangle className="w-5 h-5" />
+          <p className="text-xs uppercase tracking-widest font-bold">Message from Future You</p>
+        </div>
+        <p className="text-lg md:text-xl font-mono leading-relaxed" data-testid="future-message">
           "{result.future_message}"
         </p>
       </div>
 
-      {/* Share link */}
-      <div className="bg-muted/50 border-2 border-dashed border-current p-3 mb-6 flex items-center justify-between gap-2">
-        <span className="text-xs md:text-sm font-mono truncate flex-1">{shareUrl}</span>
+      {/* Share link - Subtle */}
+      <div className="bg-muted/30 border-2 border-dashed border-current/50 p-3 mb-8 flex items-center justify-between gap-2 text-muted-foreground">
+        <span className="text-xs font-mono truncate flex-1">{shareUrl}</span>
         <button
           onClick={() => {
             navigator.clipboard.writeText(shareUrl);
             toast.success("Link copied!");
           }}
-          className="text-sm font-bold uppercase hover:underline flex items-center gap-1"
+          className="text-xs font-bold uppercase hover:text-foreground flex items-center gap-1 transition-colors"
           data-testid="copy-link-btn"
         >
-          <ExternalLink className="w-4 h-4" />
+          <ExternalLink className="w-3 h-3" />
           Copy
         </button>
       </div>
 
-      {/* Action buttons */}
-      <div className="flex flex-wrap gap-3 justify-center">
+      {/* Action buttons - Well spaced */}
+      <div className="grid grid-cols-3 gap-3 mb-6">
         <button 
           onClick={handleCopy}
           data-testid="copy-btn"
-          className="share-btn flex items-center gap-2"
+          className="share-btn flex items-center justify-center gap-2"
         >
           {copied ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-          {copied ? "Copied!" : "Copy"}
+          <span className="hidden sm:inline">{copied ? "Copied!" : "Copy"}</span>
         </button>
         <button 
           onClick={handleWebShare}
           data-testid="share-btn"
-          className="share-btn flex items-center gap-2"
+          className="share-btn flex items-center justify-center gap-2"
         >
           <Share2 className="w-4 h-4" />
-          Share
+          <span className="hidden sm:inline">Share</span>
         </button>
         <button 
           onClick={handleChallengeAFriend}
           data-testid="challenge-btn"
-          className="share-btn flex items-center gap-2 !bg-secondary !text-secondary-foreground"
+          className="share-btn challenge-btn flex items-center justify-center gap-2"
         >
           {challengeCopied ? <CheckCircle className="w-4 h-4" /> : <Users className="w-4 h-4" />}
-          {challengeCopied ? "Copied!" : "Challenge a Friend"}
+          <span className="hidden sm:inline">{challengeCopied ? "Copied!" : "Challenge"}</span>
         </button>
+      </div>
+
+      {/* Prompt text */}
+      <div className="text-center mb-6 py-4 border-t-2 border-dashed border-current/30">
+        <p className="text-muted-foreground text-sm font-mono">Think this prediction is wrong?</p>
+        <p className="text-primary font-bold text-lg uppercase tracking-wide">Try a worse decision.</p>
       </div>
 
       {/* Try another - only show if not shared view */}
       {!isSharedView && (
-        <div className="mt-6 flex justify-center">
+        <div className="flex justify-center">
           <button 
             onClick={onNewDecision}
             data-testid="new-decision-btn"
-            className="btn-brutal flex items-center gap-2"
+            className="btn-brutal flex items-center gap-3"
           >
-            <Shuffle className="w-4 h-4" />
+            <Shuffle className="w-5 h-5" />
             Try Another
           </button>
         </div>
@@ -249,13 +301,13 @@ Check your future regrets at: ${shareUrl}`;
 
       {/* CTA for shared view */}
       {isSharedView && (
-        <div className="mt-6 flex justify-center">
+        <div className="flex justify-center">
           <a 
             href="/"
             data-testid="try-yours-btn"
-            className="btn-brutal flex items-center gap-2 no-underline"
+            className="btn-brutal flex items-center gap-3 no-underline"
           >
-            <Send className="w-4 h-4" />
+            <Send className="w-5 h-5" />
             Test YOUR Decision
           </a>
         </div>
@@ -264,7 +316,7 @@ Check your future regrets at: ${shareUrl}`;
   );
 };
 
-// Recent Regerts Feed Component
+// Recent Regerts Feed Component - Updated header
 const RecentRegertsFeed = () => {
   const [recentRegrets, setRecentRegrets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -281,7 +333,6 @@ const RecentRegertsFeed = () => {
       }
     };
     fetchRecent();
-    // Refresh every 30 seconds
     const interval = setInterval(fetchRecent, 30000);
     return () => clearInterval(interval);
   }, []);
@@ -295,33 +346,36 @@ const RecentRegertsFeed = () => {
   };
 
   const truncateDecision = (decision) => {
-    return decision.length > 40 ? decision.slice(0, 40) + "..." : decision;
+    return decision.length > 35 ? decision.slice(0, 35) + "..." : decision;
   };
 
   if (loading || recentRegrets.length === 0) return null;
 
   return (
-    <div className="mt-12 card-brutal p-6" data-testid="recent-feed">
-      <div className="flex items-center gap-2 mb-4">
-        <Clock className="w-5 h-5" />
-        <h3 className="font-syne text-xl font-bold uppercase">Recent Regerts Feed</h3>
+    <div className="mt-16 card-brutal p-6 md:p-8" data-testid="recent-feed">
+      {/* New header style */}
+      <div className="text-center mb-6">
+        <h3 className="font-syne text-3xl md:text-4xl font-extrabold uppercase tracking-tight mb-1">
+          No Regerts???
+        </h3>
+        <p className="text-xs uppercase tracking-widest text-muted-foreground font-bold">
+          Recent Regerts Feed
+        </p>
       </div>
-      <div className="space-y-3 max-h-80 overflow-y-auto">
+      <div className="space-y-2 max-h-72 overflow-y-auto">
         {recentRegrets.map((regret, index) => (
           <a 
             key={regret.id || index}
             href={`/r/${regret.id}`}
-            className="block border-2 border-current p-3 hover:bg-muted transition-colors no-underline"
+            className="flex items-center justify-between gap-4 border-2 border-current p-3 hover:bg-muted transition-all no-underline group"
             data-testid={`feed-item-${index}`}
           >
-            <div className="flex items-center justify-between gap-4">
-              <p className="font-mono text-sm flex-1 truncate">
-                "{truncateDecision(regret.decision)}"
-              </p>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <div className={`w-3 h-3 ${getMeterColor(regret.regret_score)}`} />
-                <span className="font-bold text-sm">{regret.regret_score}</span>
-              </div>
+            <p className="font-mono text-sm flex-1 truncate group-hover:text-primary transition-colors">
+              "{truncateDecision(regret.decision)}"
+            </p>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <div className={`w-4 h-4 ${getMeterColor(regret.regret_score)} border border-current`} />
+              <span className="font-black text-lg w-8 text-right">{regret.regret_score}</span>
             </div>
           </a>
         ))}
@@ -333,7 +387,6 @@ const RecentRegertsFeed = () => {
 // Shared Result Page Component
 const SharedResultPage = () => {
   const { regretId } = useParams();
-  const navigate = useNavigate();
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -385,32 +438,32 @@ const SharedResultPage = () => {
         }}
       />
 
-      <main className="max-w-2xl mx-auto px-4 py-12 md:py-20 min-h-screen flex flex-col justify-center">
-        <header className="text-center mb-8 md:mb-12">
-          <a href="/" className="no-underline">
+      <main className="max-w-2xl mx-auto px-4 py-12 md:py-16 min-h-screen flex flex-col justify-center">
+        <header className="text-center mb-10">
+          <a href="/" className="no-underline inline-block">
             <h1 
               data-testid="app-title"
-              className="font-syne text-5xl md:text-7xl font-extrabold uppercase tracking-tighter mb-4 glitch"
+              className="font-syne text-4xl md:text-6xl font-extrabold uppercase tracking-tighter mb-3 glitch"
               data-text="Future Regerts"
             >
               Future Regerts
             </h1>
           </a>
-          <p className="text-lg md:text-xl text-muted-foreground font-mono">
+          <p className="text-base md:text-lg text-muted-foreground font-mono">
             Someone shared their regret with you
           </p>
         </header>
 
         {loading ? (
-          <div className="card-brutal p-8 flex items-center justify-center">
-            <div className="loader" />
-            <span className="ml-4 font-bold">Loading regret...</span>
+          <div className="card-brutal p-12 flex flex-col items-center justify-center gap-4">
+            <div className="loader-large" />
+            <span className="font-bold text-lg">Loading regret...</span>
           </div>
         ) : error ? (
-          <div className="card-brutal p-8 text-center">
-            <p className="text-xl font-bold mb-4">{error}</p>
-            <a href="/" className="btn-brutal inline-flex items-center gap-2 no-underline">
-              <Send className="w-4 h-4" />
+          <div className="card-brutal p-12 text-center">
+            <p className="text-2xl font-bold mb-6">{error}</p>
+            <a href="/" className="btn-brutal inline-flex items-center gap-3 no-underline">
+              <Send className="w-5 h-5" />
               Test Your Own Decision
             </a>
           </div>
@@ -418,7 +471,7 @@ const SharedResultPage = () => {
           <ResultCard result={result} isSharedView={true} />
         ) : null}
 
-        <footer className="mt-8 text-center text-sm text-muted-foreground">
+        <footer className="mt-10 text-center text-sm text-muted-foreground">
           <p>Powered by questionable life choices and AI</p>
         </footer>
       </main>
@@ -503,8 +556,8 @@ const Home = () => {
         }}
       />
 
-      <main className="max-w-2xl mx-auto px-4 py-12 md:py-20">
-        <header className="text-center mb-8 md:mb-12">
+      <main className="max-w-2xl mx-auto px-4 py-12 md:py-16">
+        <header className="text-center mb-10 md:mb-14">
           <h1 
             data-testid="app-title"
             className="font-syne text-5xl md:text-7xl font-extrabold uppercase tracking-tighter mb-4 glitch"
@@ -512,7 +565,7 @@ const Home = () => {
           >
             Future Regerts
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground font-mono">
+          <p className="text-base md:text-xl text-muted-foreground font-mono">
             Find out how much you'll regret this decision
           </p>
         </header>
@@ -520,12 +573,12 @@ const Home = () => {
         {result ? (
           <ResultCard result={result} onNewDecision={handleNewDecision} />
         ) : (
-          <div className="card-brutal p-6 md:p-8">
+          <div className="card-brutal p-6 md:p-10">
             <form onSubmit={handleSubmit}>
-              <div className="mb-6">
+              <div className="mb-8">
                 <label 
                   htmlFor="decision-input" 
-                  className="block text-sm uppercase tracking-widest mb-3 font-bold"
+                  className="block text-xs uppercase tracking-widest mb-4 font-bold text-muted-foreground"
                 >
                   What are you thinking about doing?
                 </label>
@@ -535,11 +588,11 @@ const Home = () => {
                   value={decision}
                   onChange={(e) => setDecision(e.target.value)}
                   placeholder="e.g., Texting my ex at 2am..."
-                  className="w-full h-32 bg-transparent border-4 border-current text-lg md:text-xl p-4 font-bold focus:ring-0 focus:outline-none focus:bg-primary/10 placeholder:text-muted-foreground/50 transition-all resize-none input-brutal"
+                  className="w-full h-36 bg-transparent border-4 border-current text-lg md:text-xl p-5 font-bold focus:ring-0 focus:outline-none focus:bg-primary/10 placeholder:text-muted-foreground/40 transition-all resize-none"
                   maxLength={500}
                   disabled={loading}
                 />
-                <p className="text-sm text-muted-foreground mt-2 text-right">
+                <p className="text-xs text-muted-foreground mt-2 text-right font-mono">
                   {decision.length}/500
                 </p>
               </div>
@@ -549,16 +602,16 @@ const Home = () => {
                   type="button"
                   onClick={fetchExample}
                   data-testid="random-bad-idea-btn"
-                  className="share-btn flex items-center justify-center gap-2 flex-1"
+                  className="share-btn flex items-center justify-center gap-2 flex-1 py-4"
                   disabled={loading}
                 >
-                  <Shuffle className="w-4 h-4" />
+                  <Shuffle className="w-5 h-5" />
                   Random Bad Idea
                 </button>
                 <button
                   type="submit"
                   data-testid="submit-btn"
-                  className="btn-brutal flex items-center justify-center gap-2 flex-1"
+                  className="btn-brutal flex items-center justify-center gap-3 flex-1"
                   disabled={loading || !decision.trim()}
                 >
                   {loading ? (
@@ -581,7 +634,7 @@ const Home = () => {
         {/* Recent Regerts Feed - only show on home when no result */}
         {!result && <RecentRegertsFeed />}
 
-        <footer className="mt-8 text-center text-sm text-muted-foreground">
+        <footer className="mt-10 text-center text-sm text-muted-foreground">
           <p>Powered by questionable life choices and AI</p>
         </footer>
       </main>
