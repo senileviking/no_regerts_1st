@@ -62,7 +62,7 @@ const ResultCard = ({ result, onNewDecision }) => {
   const shouldShake = result.regret_score > 70;
 
   const handleCopy = async () => {
-    const text = `🔮 FUTURE REGERTS REPORT 🔮
+    const text = `FUTURE REGERTS REPORT
 
 Decision: "${result.decision}"
 Regret Score: ${result.regret_score}/100
@@ -74,12 +74,25 @@ Future Me says:
 Check your future regrets at: ${window.location.href}`;
 
     try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      toast.success("Copied to clipboard!");
-      setTimeout(() => setCopied(false), 2000);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        setCopied(true);
+        toast.success("Copied to clipboard!", { duration: 3000 });
+        setTimeout(() => setCopied(false), 2000);
+      } else {
+        // Fallback for older browsers
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        setCopied(true);
+        toast.success("Copied to clipboard!", { duration: 3000 });
+        setTimeout(() => setCopied(false), 2000);
+      }
     } catch (err) {
-      toast.error("Failed to copy");
+      toast.error("Failed to copy - try selecting and copying manually");
     }
   };
 
