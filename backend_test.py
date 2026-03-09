@@ -199,10 +199,79 @@ class FutureRegretsAPITester:
         if success and response:
             if isinstance(response, list):
                 print(f"   ✅ Got {len(response)} recent regrets")
+                # Store a regret ID for later use
+                if len(response) > 0 and 'id' in response[0]:
+                    self.test_regret_id = response[0]['id']
+                    print(f"   ✅ Saved regret ID for testing: {self.test_regret_id}")
                 return True
             else:
                 print(f"   ❌ Expected list, got {type(response)}")
                 return False
+        return success
+
+    def test_get_regret_by_id(self):
+        """Test getting specific regret by ID endpoint"""
+        # First ensure we have a regret ID to test with
+        if not hasattr(self, 'test_regret_id'):
+            # Try to get a recent regret first
+            recent_success, recent_response = self.run_test(
+                "Get Recent for ID Test",
+                "GET",
+                "recent-regrets",
+                200
+            )
+            if recent_success and recent_response and len(recent_response) > 0:
+                self.test_regret_id = recent_response[0]['id']
+            else:
+                # Create a new regret for testing
+                create_success, create_response = self.run_test(
+                    "Create Regret for ID Test",
+                    "POST",
+                    "predict-regret",
+                    200,
+                    data={"decision": "Testing regret ID endpoint"},
+                    timeout=60
+                )
+                if create_success and create_response:
+                    self.test_regret_id = create_response['id']
+                else:
+                    print("   ❌ Cannot create regret for ID testing")
+                    return False
+
+        # Test getting the regret by ID
+        success, response = self.run_test(
+            "Get Regret By ID",
+            "GET",
+            f"regret/{self.test_regret_id}",
+            200
+        )
+        
+        if success and response:
+            # Validate response structure
+            required_fields = ['id', 'decision', 'regret_score', 'severity', 'future_message', 'timestamp']
+            missing_fields = [field for field in required_fields if field not in response]
+            
+            if missing_fields:
+                print(f"   ❌ Missing fields: {missing_fields}")
+                return False
+            
+            if response['id'] == self.test_regret_id:
+                print(f"   ✅ Correct regret returned: {response['decision'][:50]}...")
+                return True
+            else:
+                print(f"   ❌ Wrong regret ID returned")
+                return False
+        return success
+
+    def test_get_regret_invalid_id(self):
+        """Test getting regret with invalid ID"""
+        invalid_id = "non-existent-regret-id-12345"
+        success, response = self.run_test(
+            "Get Regret Invalid ID",
+            "GET",
+            f"regret/{invalid_id}",
+            404
+        )
         return success
 
 def main():
@@ -217,7 +286,9 @@ def main():
         tester.test_example_decision,
         tester.test_predict_regret_simple,
         tester.test_predict_regret_edge_cases,
-        tester.test_recent_regrets
+        tester.test_recent_regrets,
+        tester.test_get_regret_by_id,
+        tester.test_get_regret_invalid_id
     ]
     
     for test in tests:

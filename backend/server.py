@@ -171,12 +171,23 @@ Be creative! Don't repeat the same patterns."""
 
 @api_router.get("/recent-regrets", response_model=List[RegretResponse])
 async def get_recent_regrets():
-    """Get recent regret predictions (for fun marquee display)"""
+    """Get recent regret predictions for the public feed"""
     predictions = await db.regret_predictions.find(
         {}, 
         {"_id": 0}
-    ).sort("timestamp", -1).limit(10).to_list(10)
+    ).sort("timestamp", -1).limit(20).to_list(20)
     return predictions
+
+@api_router.get("/regret/{regret_id}", response_model=RegretResponse)
+async def get_regret_by_id(regret_id: str):
+    """Get a specific regret prediction by ID for shareable links"""
+    prediction = await db.regret_predictions.find_one(
+        {"id": regret_id},
+        {"_id": 0}
+    )
+    if not prediction:
+        raise HTTPException(status_code=404, detail="Regret not found")
+    return prediction
 
 # Include the router in the main app
 app.include_router(api_router)
